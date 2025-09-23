@@ -28,26 +28,38 @@ class TaskAdapter(
         return TaskViewHolder(inflater, parent)
     }
 
+    private fun updateStrikeThrough(tv: TextView, isDone: Boolean) {
+        if (isDone) {
+            tv.paintFlags = tv.paintFlags or android.graphics.Paint.STRIKE_THRU_TEXT_FLAG
+        } else {
+            tv.paintFlags = tv.paintFlags and android.graphics.Paint.STRIKE_THRU_TEXT_FLAG.inv()
+        }
+    }
+
+
     override fun onBindViewHolder(holder: TaskViewHolder, position: Int) {
         val task = tasks[position]
+
         holder.tvTitle.text = task.title
         holder.cbDone.isChecked = task.isDone
 
-        // Ceklis -> coret teks
+        // atur style awal (saat view di-bind ulang)
+        updateStrikeThrough(holder.tvTitle, task.isDone)
+
+        // realtime: langsung coret / hapus coret kalau di klik
         holder.cbDone.setOnCheckedChangeListener { _, isChecked ->
             task.isDone = isChecked
-            holder.tvTitle.paint.isStrikeThruText = isChecked
+            updateStrikeThrough(holder.tvTitle, isChecked)
         }
-        holder.tvTitle.paint.isStrikeThruText = task.isDone
 
-        // Hapus
+        // tombol hapus
         holder.btnDelete.setOnClickListener {
             tasks.removeAt(position)
             notifyItemRemoved(position)
             notifyItemRangeChanged(position, tasks.size)
         }
 
-        // Edit
+        // tombol edit
         holder.btnEdit.setOnClickListener {
             val editText = EditText(context)
             editText.setText(task.title)
